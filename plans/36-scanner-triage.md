@@ -4,7 +4,7 @@ issues: [36, 37, 38]
 title: Close out the static-analysis triage debt (B701, Codacy PR #21, alert snapshot)
 status: draft
 created: 2026-11-05
-updated: 2026-11-05
+updated: 2026-11-29
 units:
   - name: bootstrap-selective-autoescape
     assignee: jules
@@ -54,7 +54,7 @@ Checked against `upstream/main` (6ca230e) on 2026-11-05.
 - **#36 is fixed in code.** PR #26 merged: `ci/bootstrap.py` now passes
   `autoescape=True` with a comment. The generated `tox.ini` and
   `.github/workflows/github-actions.yml` contain no HTML entities
-  (`grep -c '&amp;\|&#' ` returns 0 for both). The issue's warning still stands
+  (`grep -c '&amp;\|&#'` returns 0 for both). The issue's warning still stands
   as a latent hazard: `autoescape=True` escapes `&`, `<`, `>` and quotes in
   every value, and the `bootstrap drift` job compares committed output with
   regenerated output, so a corrupted render would be committed and agreed with
