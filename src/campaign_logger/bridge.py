@@ -56,10 +56,20 @@ WRITE_SOCKET_NAME = "campaign-logger-write.sock"
 class Mode:
     """One independent socket and service pair: the read-only default, or the opt-in write pair."""
 
+    #: ``True`` only for the opt-in write pair. Its service runs ``campaign-logger mcp --write``, which serves the
+    #: create, update and delete tools; ``False`` runs plain ``mcp``, which serves read tools only.
     write: bool
+    #: File name of the ``.socket`` unit under the systemd user unit directory. This is the unit that
+    #: ``bridge start`` enables, ``bridge stop`` disables and ``bridge status`` reports.
     socket_unit: str
+    #: File name of the per-connection ``.service`` template (the ``@`` in the name). systemd starts one instance
+    #: of it for each connection, because the socket unit has ``Accept=yes``. It is never enabled by name.
     service_unit: str
+    #: The socket's directory, directly under ``$XDG_RUNTIME_DIR``. It is ``0700``, and nothing but this mode's
+    #: socket is in it. A sandbox mounts this directory to reach the socket, so each mode needs a directory of
+    #: its own, or mounting the read socket would also expose the write socket.
     socket_dir: str
+    #: The socket's file name inside ``socket_dir``. systemd creates it as ``0600`` and removes it on stop.
     socket_name: str
 
     @property
