@@ -3,7 +3,7 @@ plan: 108
 unit:
 name: plan-108-mcp-for-assistants
 session: https://claude.ai/code/session_01EQrwqUYDb6sbjM6ZUmEL4w
-pr:
+pr: 190
 iteration: 1
 ---
 

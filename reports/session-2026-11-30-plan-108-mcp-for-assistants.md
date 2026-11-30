@@ -7,7 +7,7 @@ iteration: 1
 author: claude
 reviewer: Andy Fundinger
 session: https://claude.ai/code/session_01EQrwqUYDb6sbjM6ZUmEL4w
-pr:
+pr: 190
 verdict:
 opened: 2026-11-30
 reviewed:
