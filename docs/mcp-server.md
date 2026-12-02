@@ -254,3 +254,33 @@ gemini
 *(Or `npx @google/gemini-cli`)*
 
 Once in the chat, the Campaign Logger tools will be available for Gemini to use. Try asking it: *"List all the campaigns in my Campaign Logger account!"*
+
+## Audit Logging
+
+Edits made through the MCP server's write tools (creates, updates and deletes)
+are logged for auditing. A read-only server (the default) writes no log.
+
+### Location
+
+`~/.campaign_logger/mcp_edits.log`. The directory is created with mode `0700`.
+
+### Format
+
+JSON Lines: one JSON object per line, containing:
+
+- `timestamp`: when the record was logged, in UTC.
+- `action`: `create`, `update` or `delete`.
+- `resource_type`: `campaign`, `log`, `log_entry` or `campaign_entry`.
+- `resource_id`: the ID of the affected resource.
+- `before`: the resource before the edit, or `null` for a create.
+- `after`: the resource after the edit, or `null` for a delete.
+
+Every email address in a record, wherever it appears, is written as
+`***@***.***`. Records are not passed to any other logger.
+
+### Retention
+
+The log rotates daily and keeps 30 days. Rotation uses `TimedRotatingFileHandler`,
+which is not safe for several processes writing the same file. If more than one
+MCP server with write tools runs at once, records may be lost at rotation, and on
+Windows rotation may fail with `PermissionError`.
