@@ -35,6 +35,7 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from pathlib import PurePosixPath
 
 import click
 
@@ -73,9 +74,9 @@ class Mode:
     socket_name: str
 
     @property
-    def socket_relative(self) -> str:
+    def socket_relative(self) -> PurePosixPath:
         """The socket's path under ``$XDG_RUNTIME_DIR``."""
-        return f"{self.socket_dir}/{self.socket_name}"
+        return PurePosixPath(self.socket_dir) / self.socket_name
 
     @property
     def start_command(self) -> str:
@@ -173,8 +174,8 @@ def unit_dir() -> Path:
 
 def socket_path(mode: Mode = READ) -> str:
     """Return the socket path as systemd will create it, for display."""
-    runtime = os.environ.get("XDG_RUNTIME_DIR")
-    return f"{runtime}/{mode.socket_relative}" if runtime else f"$XDG_RUNTIME_DIR/{mode.socket_relative}"
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or "$XDG_RUNTIME_DIR"
+    return str(Path(runtime) / mode.socket_relative)
 
 
 def ensure_socket_dir(mode: Mode = READ) -> Path:
