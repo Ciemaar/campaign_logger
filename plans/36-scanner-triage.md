@@ -15,14 +15,14 @@ units:
     depends_on: []
   - name: codacy-pr21-findings
     assignee: claude
-    prompt: null
+    prompt:
     report:
     pr:
     status: blocked
     depends_on: []
   - name: alert-snapshot-decision
     assignee: claude
-    prompt: null
+    prompt:
     report:
     pr:
     status: blocked
