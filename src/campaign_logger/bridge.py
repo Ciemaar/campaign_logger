@@ -175,7 +175,8 @@ def unit_dir() -> Path:
 def socket_path(mode: Mode = READ) -> str:
     """Return the socket path as systemd will create it, for display."""
     runtime = os.environ.get("XDG_RUNTIME_DIR") or "$XDG_RUNTIME_DIR"
-    return str(Path(runtime) / mode.socket_relative)
+    # PurePosixPath: this is a Linux socket path shown to the user, so it keeps "/" even when tests run on Windows.
+    return str(PurePosixPath(runtime) / mode.socket_relative)
 
 
 def ensure_socket_dir(mode: Mode = READ) -> Path:
