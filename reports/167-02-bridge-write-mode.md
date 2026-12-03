@@ -49,17 +49,17 @@ socket or makes the read socket serve write tools.
 
 <!-- mdformat off -->
 
-| #   | criterion | command run | claimed result |
-| --- | --------- | ----------- | -------------- |
-| 1   | `tox -e check` passes | `uvx tox -e check` | `check: OK` |
-| 2   | `tox -e py314-cover` passes, including the coverage floor | `uvx tox -e py314-cover` | `534 passed, 12 skipped`; `Required test coverage of 95% reached. Total coverage: 97.27%` |
-| 3   | read units byte-identical to unit 01's | `test_the_read_units_are_byte_identical_to_unit_01s` | pass |
-| 4   | write socket's directory differs from the read socket's | `test_the_write_socket_has_a_directory_of_its_own` | pass |
-| 5   | write socket unit has the write path, `SocketMode=0600`, `DirectoryMode=0700`, `Accept=yes`; write service ends `mcp --write` | `test_the_write_units_name_the_write_socket_and_run_the_write_server` | pass |
-| 6   | `start` without `--write` names no write unit; `start --write` and `stop --write` name no read unit | `test_start_without_write_never_names_a_write_unit`, `test_stop_without_write_never_names_a_write_unit`, `test_start_write_makes_the_expected_calls_on_the_write_unit_only`, `test_stop_write_disables_the_write_unit_only` | pass |
-| 7   | `start --write` prints the path and that agents can change data, before the first `systemctl` call | `test_start_write_says_what_it_does_before_the_first_systemctl_call` | pass |
-| 8   | `bridge status` reports both sockets | `test_status_reports_both_sockets_labelled` and two siblings | pass |
-| 9   | over the in-test accept loop with `mcp --write`: write tool listed and a write call succeeds against a stubbed API; the read stand-in lists none | `test_the_write_socket_lists_write_tools_and_a_write_call_works_while_the_read_socket_still_has_none` | pass |
+| #   | criterion                                                                                                                                        | command run                                                                                                                                                                                                                 | claimed result                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 1   | `tox -e check` passes                                                                                                                            | `uvx tox -e check`                                                                                                                                                                                                          | `check: OK`                                                                               |
+| 2   | `tox -e py314-cover` passes, including the coverage floor                                                                                        | `uvx tox -e py314-cover`                                                                                                                                                                                                    | `534 passed, 12 skipped`; `Required test coverage of 95% reached. Total coverage: 97.27%` |
+| 3   | read units byte-identical to unit 01's                                                                                                           | `test_the_read_units_are_byte_identical_to_unit_01s`                                                                                                                                                                        | pass                                                                                      |
+| 4   | write socket's directory differs from the read socket's                                                                                          | `test_the_write_socket_has_a_directory_of_its_own`                                                                                                                                                                          | pass                                                                                      |
+| 5   | write socket unit has the write path, `SocketMode=0600`, `DirectoryMode=0700`, `Accept=yes`; write service ends `mcp --write`                    | `test_the_write_units_name_the_write_socket_and_run_the_write_server`                                                                                                                                                       | pass                                                                                      |
+| 6   | `start` without `--write` names no write unit; `start --write` and `stop --write` name no read unit                                              | `test_start_without_write_never_names_a_write_unit`, `test_stop_without_write_never_names_a_write_unit`, `test_start_write_makes_the_expected_calls_on_the_write_unit_only`, `test_stop_write_disables_the_write_unit_only` | pass                                                                                      |
+| 7   | `start --write` prints the path and that agents can change data, before the first `systemctl` call                                               | `test_start_write_says_what_it_does_before_the_first_systemctl_call`                                                                                                                                                        | pass                                                                                      |
+| 8   | `bridge status` reports both sockets                                                                                                             | `test_status_reports_both_sockets_labelled` and two siblings                                                                                                                                                                | pass                                                                                      |
+| 9   | over the in-test accept loop with `mcp --write`: write tool listed and a write call succeeds against a stubbed API; the read stand-in lists none | `test_the_write_socket_lists_write_tools_and_a_write_call_works_while_the_read_socket_still_has_none`                                                                                                                       | pass                                                                                      |
 
 <!-- mdformat on -->
 
@@ -69,13 +69,13 @@ Run in a checkout of the branch at the commit that carries this report.
 
 <!-- mdformat off -->
 
-| check      | command                  | result |
-| ---------- | ------------------------ | ------ |
-| tests      | `uvx tox -e py314-cover` | `================= 534 passed, 12 skipped, 3 warnings in 9.86s ==================` |
-| coverage   | same run                 | `Required test coverage of 95% reached. Total coverage: 97.27%` |
-| lint       | `uvx tox -e check` (ruff)| clean |
-| types      | `uvx tox -e check` (pyright) | `0 errors, 0 warnings, 0 informations` |
-| formatting | `uvx tox -e check` (ruff format, mdformat, rstfmt) | `check: OK` |
+| check      | command                                            | result                                                                             |
+| ---------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| tests      | `uvx tox -e py314-cover`                           | `================= 534 passed, 12 skipped, 3 warnings in 9.86s ==================` |
+| coverage   | same run                                           | `Required test coverage of 95% reached. Total coverage: 97.27%`                    |
+| lint       | `uvx tox -e check` (ruff)                          | clean                                                                              |
+| types      | `uvx tox -e check` (pyright)                       | `0 errors, 0 warnings, 0 informations`                                             |
+| formatting | `uvx tox -e check` (ruff format, mdformat, rstfmt) | `check: OK`                                                                        |
 
 <!-- mdformat on -->
 
@@ -153,11 +153,10 @@ The earlier `tox -e check` run failed on two E501 lines I had written (one in
 
 ### Sensitive paths touched
 
-`src/campaign_logger/bridge.py`: a file that writes under
-`~/.config/systemd/` and opens sockets, named in the plan's sensitive paths.
-No other sensitive path (`cli.py`, `mcp_server.py`, `api.py`, `pyproject.toml`,
-`uv.lock`, `setup.cfg`, `tox.ini`, `ci/`, `.github/`, `AGENTS.md`, `.claude/`)
-is in the diff.
+`src/campaign_logger/bridge.py`: a file that writes under `~/.config/systemd/`
+and opens sockets, named in the plan's sensitive paths. No other sensitive path
+(`cli.py`, `mcp_server.py`, `api.py`, `pyproject.toml`, `uv.lock`, `setup.cfg`,
+`tox.ini`, `ci/`, `.github/`, `AGENTS.md`, `.claude/`) is in the diff.
 
 ______________________________________________________________________
 
