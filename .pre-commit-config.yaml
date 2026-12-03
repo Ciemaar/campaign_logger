@@ -17,14 +17,19 @@ repos:
         args: [ --fix ]
       - id: ruff-format
   - repo: https://github.com/executablebooks/mdformat
-    rev: 0.7.17
+    rev: 1.0.0
     hooks:
       - id: mdformat
         args: ["--wrap", "80"]
         # Base mdformat does not understand GFM tables and reflows them into
         # prose. mdformat-gfm adds table/strikethrough/autolink support.
+        # Plans, prompts and reports carry YAML front matter, which mdformat
+        # rewrites into a horizontal rule and a heading without
+        # mdformat-frontmatter.  Keep these pins equal to `testenv:check` in
+        # ci/templates/tox.ini, which runs the same check in CI.
         additional_dependencies:
-          - mdformat-gfm==0.3.6
+          - mdformat-gfm==1.0.0
+          - mdformat-frontmatter==2.2.0
   - repo: https://github.com/dzhu/rstfmt
     rev: v0.0.14
     hooks:
