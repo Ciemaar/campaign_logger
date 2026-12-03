@@ -96,8 +96,7 @@ Follow unit 01's code and tests for structure; mock `subprocess.run`; use
 - [ ] `tox -e py314-cover` passes, including the coverage floor
 - [ ] a test asserts the read units rendered after this change are
   byte-identical to unit 01's expected text
-- [ ] a test asserts the write socket's directory differs from the read
-  socket's
+- [ ] a test asserts the write socket's directory differs from the read socket's
 - [ ] a test asserts the write socket unit has the write socket path,
   `SocketMode=0600`, `DirectoryMode=0700`, `Accept=yes`, and the write service
   ends `mcp --write`
