@@ -32,8 +32,8 @@ branch (#186), and from a run of both sockets under a real systemd on
 2026-11-25. It says, before any command is run, what `bridge start` creates,
 writes and enables; that the default socket is read-only and cannot be made to
 serve write tools; that `--write` is a separate socket, directory and unit pair
-that is only started when named; the paths and modes; how to check with `bridge
-status`; the sandbox-side `socat` line; and how to remove everything.
+that is only started when named; the paths and modes; how to check with
+`bridge status`; the sandbox-side `socat` line; and how to remove everything.
 `docs/mcp-server.md` gets a short pointer to it. Campaign Logger is described as
 a structured database that helps plan roleplaying games. This unit documents
 unit 02's code before unit 02 merges; see Left undone.
@@ -42,12 +42,12 @@ unit 02's code before unit 02 merges; see Left undone.
 
 <!-- mdformat off -->
 
-| #   | criterion | command run | claimed result |
-| --- | --------- | ----------- | -------------- |
-| 1   | `tox -e check` passes | `uvx tox -e check` | `check: OK` |
-| 2   | `tox -e docs` passes | `uvx tox -e docs` | `docs: OK` (the linkcheck step is marked ignore-outcome; see below) |
-| 3   | the docs state the removal steps and that nothing starts automatically | read `docs/mcp_integration.rst`, "Removing it" and "What ``bridge start`` does" | stated, with a qualification (see Deviations) |
-| 4   | the report has verbatim output of each check | this file | included below |
+| #   | criterion                                                              | command run                                                                   | claimed result                                                      |
+| --- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 1   | `tox -e check` passes                                                  | `uvx tox -e check`                                                            | `check: OK`                                                         |
+| 2   | `tox -e docs` passes                                                   | `uvx tox -e docs`                                                             | `docs: OK` (the linkcheck step is marked ignore-outcome; see below) |
+| 3   | the docs state the removal steps and that nothing starts automatically | read `docs/mcp_integration.rst`, "Removing it" and "What `bridge start` does" | stated, with a qualification (see Deviations)                       |
+| 4   | the report has verbatim output of each check                           | this file                                                                     | included below                                                      |
 
 <!-- mdformat on -->
 
@@ -73,35 +73,36 @@ linkcheck step reports three broken links, all in `readme` (the readthedocs
 site, a `compare/v0.0.1...main` URL, and `docs/requirements.md`), none in the
 pages this unit touches.
 
-Order matters: `tox -e docs` leaves `dist/docs`, which `tox -e check`'s `twine
-check` then rejects ("Unknown distribution format: 'docs'"). I ran `check`, then
-`docs`, deleted `dist`, and ran `check` again; the output above is that final
-`check`.
+Order matters: `tox -e docs` leaves `dist/docs`, which `tox -e check`'s
+`twine check` then rejects ("Unknown distribution format: 'docs'"). I ran
+`check`, then `docs`, deleted `dist`, and ran `check` again; the output above is
+that final `check`.
 
 ### Deviations from the prompt
 
-- **No link to the hub's sandbox documentation.** The hub repository is
-  private, so a hyperlink is a 404 for readers and a new broken link in the
-  linkcheck step (it was, on my first attempt). The page names the hub
-  repository and the two documents instead and says there is no link.
+- **No link to the hub's sandbox documentation.** The hub repository is private,
+  so a hyperlink is a 404 for readers and a new broken link in the linkcheck
+  step (it was, on my first attempt). The page names the hub repository and the
+  two documents instead and says there is no link.
 - **"No mount point invented."** The hub's pages still describe an older host
-  directory (`agent-sandbox/mcp`) and mount at `/run/mcp` or `/mnt/campaign-logger`
-  depending on the example. The docs use `<mount>` and say the hub's pages may
-  name the older directory.
+  directory (`agent-sandbox/mcp`) and mount at `/run/mcp` or
+  `/mnt/campaign-logger` depending on the example. The docs use `<mount>` and
+  say the hub's pages may name the older directory.
 - **"Nothing starts at install or login" is qualified.** `bridge start` runs
   `enable --now` and the socket unit is `WantedBy=sockets.target`, so after you
   have run `bridge start` (or `--write`), systemd starts that socket again at
   your next login until `bridge stop` disables it. The docs say that. Nothing
   starts at install, and nothing starts until the command is run.
 - **No `CHANGELOG.rst` entry.** It has one released section and no unreleased
-  place, and the repo's version policy puts the changelog entry in the release PR.
+  place, and the repo's version policy puts the changelog entry in the release
+  PR.
 
 ### Left undone
 
-- This branch is stacked on #186 (unit 02) and must not merge before it. If
-  #186 changes, these docs need rechecking against the merged code.
-- Nothing was run to check the sandbox side; the `socat` line is from the
-  prompt and the hub's pages.
+- This branch is stacked on #186 (unit 02) and must not merge before it. If #186
+  changes, these docs need rechecking against the merged code.
+- Nothing was run to check the sandbox side; the `socat` line is from the prompt
+  and the hub's pages.
 
 ### Uncertain about
 
