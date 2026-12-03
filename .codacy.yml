@@ -58,3 +58,19 @@ engines:
       - "tests/**"
       - "ci/**"
       - "docs/conf.py"
+
+  # markdownlint, on the agent-workflow records only.  Every file in plans/,
+  # prompts/ and reports/ is copied from that directory's TEMPLATE.md, and the
+  # templates' heading layout is what markdownlint flags, not a defect in any one
+  # file:
+  #   * MD025 single-h1 -- a plan or report has a front-matter `title:` and a
+  #     `# N -- title` heading; a prompt uses `#` for every section.
+  #   * MD043 required-headings -- no heading list is configured, so it fires on
+  #     the first heading of every document ("Expected: [None]").
+  # On #156 and #157 these were 44 of 45 markdown findings.  Other markdown in
+  # the repository is still linted.
+  markdownlint:
+    exclude_paths:
+      - "plans/**"
+      - "prompts/**"
+      - "reports/**"

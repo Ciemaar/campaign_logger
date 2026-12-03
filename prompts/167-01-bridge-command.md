@@ -30,9 +30,9 @@ A sandbox mounts the socket's directory read-only and connects with
 else**, so a write socket added later can never be reached through the same
 mount.
 
-*Revised 2026-11-20, after the owner ran the bridge by hand (#168 comments):
-the path was `agent-sandbox/mcp/`, a directory shared with other sockets that
-Docker had already created as `root:root`.*
+*Revised 2026-11-20, after the owner ran the bridge by hand (#168 comments): the
+path was `agent-sandbox/mcp/`, a directory shared with other sockets that Docker
+had already created as `root:root`.*
 
 # Scope
 
