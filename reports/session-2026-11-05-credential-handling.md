@@ -18,10 +18,11 @@ partial:
 
 ## Part 1 — Implementation record
 
-Wrote `plans/40-credential-handling.md` and the unit prompts it references. Every issue's
-claims were checked against `upstream/main` at 6ca230e; where an issue was
-already partly or wholly done the plan says so under *Current state*. Nothing was
-run against the code; no checks apply to a plan-only diff beyond formatting.
+Wrote `plans/40-credential-handling.md` and the unit prompts it references.
+Every issue's claims were checked against `upstream/main` at 6ca230e; where an
+issue was already partly or wholly done the plan says so under *Current state*.
+Nothing was run against the code; no checks apply to a plan-only diff beyond
+formatting.
 
 ## Part 2 — Verification
 

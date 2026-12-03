@@ -29,7 +29,7 @@ units:
     depends_on: [02-config-file-permissions]
   - name: secret-flags
     assignee: jules
-    prompt: null
+    prompt:
     report:
     pr:
     status: blocked
@@ -60,8 +60,8 @@ server targeting, which edits the same option declarations).
 
 ## Current state
 
-Checked against `upstream/main` (6ca230e) on 2026-11-05; the issues' line numbers
-are stale.
+Checked against `upstream/main` (6ca230e) on 2026-11-05; the issues' line
+numbers are stale.
 
 - **#41 is half done.** `grep -rn "pragma: no cover" src/` finds only
   `__main__.py`; the four pragmas in `api.py` are gone. What is missing is the
@@ -75,7 +75,8 @@ are stale.
   `create_mcp_server()` in `src/campaign_logger/mcp_server.py` calls
   `load_config()` and then reads those same variables back, so the MCP server
   depends on the round trip. `default_campaign_id` and `default_log_id` also go
-  through `os.environ`, and `cli.py` reads them back there; they are not secrets.
+  through `os.environ`, and `cli.py` reads them back there; they are not
+  secrets.
 - **#42 stands as written.** `generator` declares
   `@click.option("--token", envvar="CL_GENERATOR_TOKEN")` and `logger` declares
   `--client-id` and `--client-secret` likewise. `docs/usage.rst` and `README.md`
@@ -91,9 +92,9 @@ Four units in two independent lanes joined by one file.
   `api.py` before anything moves, and it is a tests-only diff.
 - **02 config-file-permissions** and **03 config-without-environ** both edit
   `load_config()`, so 03 depends on 02 rather than racing it. They are separate
-  because 02 is a new check and a doc line, while 03 changes how values flow into
-  three call sites (the `generator` and `logger` groups and the MCP server).
-  Together they would approach the 300-line limit.
+  because 02 is a new check and a doc line, while 03 changes how values flow
+  into three call sites (the `generator` and `logger` groups and the MCP
+  server). Together they would approach the 300-line limit.
 - **04 secret-flags** is `blocked` with `prompt: null`: #42 lists three options
   and the one comment on the issue ("use a .env file for this") does not match
   any of them. It also edits the option declarations 03 changes, so it follows
@@ -105,9 +106,10 @@ see Risks.)
 
 Decisions made in this plan so the prompts need not ask:
 
-- A loosely-permissioned config file **warns on stderr and still loads**. It does
-  not refuse: refusing would make an existing MCP server fail at startup, and the
-  MCP server's stdout is its protocol channel, so the warning must go to stderr.
+- A loosely-permissioned config file **warns on stderr and still loads**. It
+  does not refuse: refusing would make an existing MCP server fail at startup,
+  and the MCP server's stdout is its protocol channel, so the warning must go to
+  stderr.
 - The mode check is skipped on Windows, where POSIX mode bits carry no meaning.
 - Secrets leave `os.environ`; the non-secret defaults do not change.
 
@@ -134,16 +136,16 @@ Decisions made in this plan so the prompts need not ask:
   declaration (unit 04), `mcp_server.py`.
 - **Acceptance criteria:** a config file readable by group or others produces a
   stderr warning naming the path and `chmod 600`, and the values still load; a
-  `0600` file produces no warning; nothing is written to stdout. `tox -e
-  py314-cover` and `tox -e check` pass. See prompt.
+  `0600` file produces no warning; nothing is written to stdout.
+  `tox -e py314-cover` and `tox -e check` pass. See prompt.
 - **Depends on:** none
 
 ### 03 — config-without-environ
 
 - **Scope:** `src/campaign_logger/cli.py`, `src/campaign_logger/mcp_server.py`,
   `tests/test_config_no_environ.py` (new).
-- **Out of scope:** the `--token`/`--client-secret` options themselves (unit 04),
-  the permission check (unit 02), `CL_DEFAULT_*` handling.
+- **Out of scope:** the `--token`/`--client-secret` options themselves (unit
+  04), the permission check (unit 02), `CL_DEFAULT_*` handling.
 - **Acceptance criteria:** after `load_config()` and after a CLI invocation that
   used config-file credentials, `os.environ` holds none of `CL_GENERATOR_TOKEN`,
   `CL_LOGGER_CLIENT_ID`, `CL_LOGGER_CLIENT_SECRET` unless the test set them; the
@@ -183,23 +185,23 @@ the point of the plan, not an anomaly.
 
 - **#42 is undecided.** Its options are drop the flags, accept `@file`, or
   prompt. The comment "use a .env file for this" suggests a fourth route
-  (loading a `.env`), which is not in the code today and would add a
-  dependency or a parser. Unit 04 stays blocked until the owner answers.
+  (loading a `.env`), which is not in the code today and would add a dependency
+  or a parser. Unit 04 stays blocked until the owner answers.
 - **#84 pulls the other way.** #84 wants live-test credentials moved out of
   `.env.sandbox` into a `campaign_logger.json`; #42's comment points at `.env`.
-  Whatever 04 decides should be consistent with #84, or one of them will undo the
-  other.
+  Whatever 04 decides should be consistent with #84, or one of them will undo
+  the other.
 - **Existing users' scripts.** Unit 04, if it drops the flags, is a breaking
   change; the version and changelog treatment is not decided here.
 - **The environment is not the only copy.** Removing secrets from `os.environ`
   stops inheritance by subprocesses, but a user who exports them in their own
   shell has chosen that. The plan does not claim to prevent it.
 - **MCP stdout.** A stray `print` in the permission check would corrupt the MCP
-  protocol stream; the unit 02 tests assert stdout stays empty, which covers only
-  the `load_config()` path.
+  protocol stream; the unit 02 tests assert stdout stays empty, which covers
+  only the `load_config()` path.
 - **Dispatch target.** Jules becomes read-only on 2026-11-11 (#155). If the
-  replacement is not chosen by approval time, these units cannot be dispatched as
-  written and the `assignee` values need revisiting.
+  replacement is not chosen by approval time, these units cannot be dispatched
+  as written and the `assignee` values need revisiting.
 
 ## Not doing
 

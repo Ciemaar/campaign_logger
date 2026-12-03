@@ -20,9 +20,9 @@ Assert: `GeneratorClient(token=...)` sends `Authorization: Bearer <token>`;
 `LoggerClient()` and a `LoggerClient` given only one of the two values send
 neither `api-client` nor `api-secret`.
 
-The issue (#41) says four `# pragma: no cover` directives hid this code from
-the coverage gate. Check whether any remain in `src/campaign_logger/api.py`; if
-none do, say so in your report and change nothing there. Do not add any.
+The issue (#41) says four `# pragma: no cover` directives hid this code from the
+coverage gate. Check whether any remain in `src/campaign_logger/api.py`; if none
+do, say so in your report and change nothing there. Do not add any.
 
 # Scope
 
@@ -30,19 +30,19 @@ none do, say so in your report and change nothing there. Do not add any.
 
 - `tests/test_auth_headers.py` (new)
 
-**Also in scope, always:** `reports/40-01-auth-header-tests.md`, your report.
-It is never counted against the file list above.
+**Also in scope, always:** `reports/40-01-auth-header-tests.md`, your report. It
+is never counted against the file list above.
 
 **Do not modify:** existing tests, dependency manifests, CI configuration, the
-agents' own instruction files (`AGENTS.md`, `.claude/`), any plan or prompt file,
-or anything not listed above. If the task appears to require a file outside
-scope, stop and say so in the PR description instead.
+agents' own instruction files (`AGENTS.md`, `.claude/`), any plan or prompt
+file, or anything not listed above. If the task appears to require a file
+outside scope, stop and say so in the PR description instead.
 
 # Conventions
 
 **Read `AGENTS.md` at the repo root before writing any code.** Line length is
-140, imports are sorted by `ruff`, tests use `pytest` fixtures, external calls are
-mocked with `requests-mock`, and CLI tests use `click.testing.CliRunner`.
+140, imports are sorted by `ruff`, tests use `pytest` fixtures, external calls
+are mocked with `requests-mock`, and CLI tests use `click.testing.CliRunner`.
 
 Reference, in `src/campaign_logger/api.py`: `GeneratorClient.__init__` sets
 `Authorization: Bearer <token>` on `self.session.headers` only `if token`;
@@ -52,7 +52,9 @@ actually sent: `tests/test_redirect_auth.py`. Use `requests-mock`.
 
 # Acceptance criteria
 
-- [ ] `pytest tests/test_auth_headers.py --cov=campaign_logger.api --cov-report=term-missing` passes and the `if token:` and `if client_id and client_secret:` blocks in `api.py` are not listed under Missing
+- [ ] `pytest tests/test_auth_headers.py --cov=campaign_logger.api --cov-report=term-missing`
+  passes and the `if token:` and `if client_id and client_secret:` blocks in
+  `api.py` are not listed under Missing
 - [ ] `tox -e check` passes
 - [ ] `tox -e py314-cover` passes (it enforces `--cov-fail-under=95`)
 - [ ] **the report contains the verbatim output of every check above**, pasted
@@ -77,13 +79,13 @@ in your environment, say so in the PR description rather than simulating it.
 # Before you finish
 
 Run the checks above. If one fails, fix the cause; never by weakening a test,
-deleting an assertion, disabling a hook or excluding a file. If a check fails for
-a reason your change did not cause, say so in the PR description and name the
-evidence.
+deleting an assertion, disabling a hook or excluding a file. If a check fails
+for a reason your change did not cause, say so in the PR description and name
+the evidence.
 
-Write `reports/40-01-auth-header-tests.md` from `reports/TEMPLATE.md` (Part 1 only),
-then run `pre-commit run --all-files` last, `git add -u`, add the report, and
-repeat until clean. The output you pasted is from the earlier run; that is
+Write `reports/40-01-auth-header-tests.md` from `reports/TEMPLATE.md` (Part 1
+only), then run `pre-commit run --all-files` last, `git add -u`, add the report,
+and repeat until clean. The output you pasted is from the earlier run; that is
 expected.
 
 # Test integrity
@@ -101,7 +103,7 @@ the reviewer.
 
 # PR description
 
-Include which plan and unit this implements (`plan 40, unit 01`), what
-changed and why, anything you were unsure about, anything you left alone because
-it was out of scope, and anything that should become a GitHub issue (you cannot
-open one; describe it so the reviewer can).
+Include which plan and unit this implements (`plan 40, unit 01`), what changed
+and why, anything you were unsure about, anything you left alone because it was
+out of scope, and anything that should become a GitHub issue (you cannot open
+one; describe it so the reviewer can).

@@ -14,8 +14,8 @@ secrets into `os.environ`. The CLI groups and `create_mcp_server()` must then
 obtain credentials from, in order: the command-line option or real environment
 variable, then the config file. Keep `envvar=` on the options so a variable the
 user really exported still works. The non-secret `default_campaign_id` and
-`default_log_id` behaviour is unchanged; leave them as they are. Do not touch the
-`--token` / `--client-secret` option declarations beyond what the new lookup
+`default_log_id` behaviour is unchanged; leave them as they are. Do not touch
+the `--token` / `--client-secret` option declarations beyond what the new lookup
 requires, and do not touch the permission check from the previous unit.
 
 If the previous unit has not landed in your checkout, work against what is there
@@ -29,30 +29,34 @@ and say so in your report.
 - `src/campaign_logger/mcp_server.py`
 - `tests/test_config_no_environ.py` (new)
 
-**Also in scope, always:** `reports/40-03-config-without-environ.md`, your report.
-It is never counted against the file list above.
+**Also in scope, always:** `reports/40-03-config-without-environ.md`, your
+report. It is never counted against the file list above.
 
 **Do not modify:** existing tests, dependency manifests, CI configuration, the
-agents' own instruction files (`AGENTS.md`, `.claude/`), any plan or prompt file,
-or anything not listed above. If the task appears to require a file outside
-scope, stop and say so in the PR description instead.
+agents' own instruction files (`AGENTS.md`, `.claude/`), any plan or prompt
+file, or anything not listed above. If the task appears to require a file
+outside scope, stop and say so in the PR description instead.
 
 # Conventions
 
 **Read `AGENTS.md` at the repo root before writing any code.** Line length is
-140, imports are sorted by `ruff`, tests use `pytest` fixtures, external calls are
-mocked with `requests-mock`, and CLI tests use `click.testing.CliRunner`.
+140, imports are sorted by `ruff`, tests use `pytest` fixtures, external calls
+are mocked with `requests-mock`, and CLI tests use `click.testing.CliRunner`.
 
 Reference: `load_config()` currently sets `os.environ["CL_GENERATOR_TOKEN"]`,
 `CL_LOGGER_CLIENT_ID` and `CL_LOGGER_CLIENT_SECRET` so that Click's `envvar=`
 fallback finds them; `create_mcp_server()` in `mcp_server.py` calls
 `load_config()` and then reads the same variables from `os.environ`. The
 `generator` and `logger` groups in `cli.py` receive them through `envvar=`.
-Existing tests set credentials with `monkeypatch.setenv`; that must keep working.
+Existing tests set credentials with `monkeypatch.setenv`; that must keep
+working.
 
 # Acceptance criteria
 
-- [ ] after `load_config()` and after a CLI invocation that took its credentials from the config file, `os.environ` contains none of `CL_GENERATOR_TOKEN`, `CL_LOGGER_CLIENT_ID`, `CL_LOGGER_CLIENT_SECRET` (new tests show it), and a real environment variable still takes precedence over the file
+- [ ] after `load_config()` and after a CLI invocation that took its credentials
+  from the config file, `os.environ` contains none of `CL_GENERATOR_TOKEN`,
+  `CL_LOGGER_CLIENT_ID`, `CL_LOGGER_CLIENT_SECRET` (new tests show it), and a
+  real environment variable still takes precedence over the file
 - [ ] `tox -e check` passes
 - [ ] `tox -e py314-cover` passes (it enforces `--cov-fail-under=95`)
 - [ ] **the report contains the verbatim output of every check above**, pasted
@@ -77,14 +81,14 @@ in your environment, say so in the PR description rather than simulating it.
 # Before you finish
 
 Run the checks above. If one fails, fix the cause; never by weakening a test,
-deleting an assertion, disabling a hook or excluding a file. If a check fails for
-a reason your change did not cause, say so in the PR description and name the
-evidence.
+deleting an assertion, disabling a hook or excluding a file. If a check fails
+for a reason your change did not cause, say so in the PR description and name
+the evidence.
 
-Write `reports/40-03-config-without-environ.md` from `reports/TEMPLATE.md` (Part 1 only),
-then run `pre-commit run --all-files` last, `git add -u`, add the report, and
-repeat until clean. The output you pasted is from the earlier run; that is
-expected.
+Write `reports/40-03-config-without-environ.md` from `reports/TEMPLATE.md` (Part
+1 only), then run `pre-commit run --all-files` last, `git add -u`, add the
+report, and repeat until clean. The output you pasted is from the earlier run;
+that is expected.
 
 # Test integrity
 
@@ -101,7 +105,7 @@ the reviewer.
 
 # PR description
 
-Include which plan and unit this implements (`plan 40, unit 03`), what
-changed and why, anything you were unsure about, anything you left alone because
-it was out of scope, and anything that should become a GitHub issue (you cannot
-open one; describe it so the reviewer can).
+Include which plan and unit this implements (`plan 40, unit 03`), what changed
+and why, anything you were unsure about, anything you left alone because it was
+out of scope, and anything that should become a GitHub issue (you cannot open
+one; describe it so the reviewer can).
