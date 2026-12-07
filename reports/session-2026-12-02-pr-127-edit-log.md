@@ -41,16 +41,12 @@ in: logging's own dict handling instead of a hand-made timestamp,
 
 <!-- mdformat off -->
 
-| # | criterion | command run | claimed result | | --- |
----------------------------------------------- |
-------------------------------------------------- |
-------------------------------------------- | | 1 | A write tool call produces
-one JSON line | `tests/test_mcp_tools.py` (create, update, delete) | pass | | 2
-| Email addresses are masked anywhere in a record | `tests/test_mcp_tools.py`
-(masking test) | pass | | 3 | A read-only server writes no log |
-`tests/test_mcp_tools.py` (read-only test) | pass | | 4 | No test touches the
-real `~/.campaign_logger` | autouse fixture sends the log to `tmp_path` |
-`~/.campaign_logger/` absent after the run |
+| #   | criterion                                       | command run                                        | claimed result                             |
+| --- | ----------------------------------------------- | -------------------------------------------------- | ------------------------------------------ |
+| 1   | A write tool call produces one JSON line        | `tests/test_mcp_tools.py` (create, update, delete) | pass                                       |
+| 2   | Email addresses are masked anywhere in a record | `tests/test_mcp_tools.py` (masking test)           | pass                                       |
+| 3   | A read-only server writes no log                | `tests/test_mcp_tools.py` (read-only test)         | pass                                       |
+| 4   | No test touches the real `~/.campaign_logger`   | autouse fixture sends the log to `tmp_path`        | `~/.campaign_logger/` absent after the run |
 
 <!-- mdformat on -->
 
@@ -62,11 +58,10 @@ CI.
 
 <!-- mdformat off -->
 
-| check | command | result | | ------ | ---------------------- |
---------------------------------------------------- | | tests |
-`tox -e py314-cover` | 522 passed, 12 skipped; total coverage 97.29% (gate 95%)
-| | checks | `tox -e check` | OK: `ruff check`, `ruff format --check`, `pyright`
-(0 errors), `mdformat`, `rstfmt` |
+| check  | command              | result                                                                              |
+| ------ | -------------------- | ----------------------------------------------------------------------------------- |
+| tests  | `tox -e py314-cover` | 522 passed, 12 skipped; total coverage 97.29% (gate 95%)                            |
+| checks | `tox -e check`       | OK: `ruff check`, `ruff format --check`, `pyright` (0 errors), `mdformat`, `rstfmt` |
 
 <!-- mdformat on -->
 
