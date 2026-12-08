@@ -21,6 +21,10 @@ requires, and do not touch the permission check from the previous unit.
 If the previous unit has not landed in your checkout, work against what is there
 and say so in your report.
 
+**You are a remote agent in a cloud VM, not on the owner's machine.** Use the
+branch name you are given, push it, open a draft pull request into the default
+branch and never mark it ready. Say in the report which commit you worked from.
+
 # Scope
 
 **Modify only these files:**

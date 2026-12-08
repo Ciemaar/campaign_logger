@@ -24,6 +24,10 @@ The issue (#41) says four `# pragma: no cover` directives hid this code from the
 coverage gate. Check whether any remain in `src/campaign_logger/api.py`; if none
 do, say so in your report and change nothing there. Do not add any.
 
+**You are a remote agent in a cloud VM, not on the owner's machine.** Use the
+branch name you are given, push it, open a draft pull request into the default
+branch and never mark it ready. Say in the report which commit you worked from.
+
 # Scope
 
 **Modify only these files:**

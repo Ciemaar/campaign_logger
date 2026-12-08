@@ -4,31 +4,31 @@ issues: [40, 42, 41]
 title: Harden credential handling in the CLI, config file and auth tests
 status: draft
 created: 2026-11-05
-updated: 2026-11-05
+updated: 2026-12-08
 units:
   - name: auth-header-tests
-    assignee: jules
+    assignee: antigravity-remote
     prompt: /prompts/40-01-auth-header-tests.md
     report:
     pr:
     status: pending
     depends_on: []
   - name: config-file-permissions
-    assignee: jules
+    assignee: antigravity-remote
     prompt: /prompts/40-02-config-file-permissions.md
     report:
     pr:
     status: pending
     depends_on: []
   - name: config-without-environ
-    assignee: jules
+    assignee: antigravity-remote
     prompt: /prompts/40-03-config-without-environ.md
     report:
     pr:
     status: pending
     depends_on: [02-config-file-permissions]
   - name: secret-flags
-    assignee: jules
+    assignee: antigravity-remote
     prompt:
     report:
     pr:
@@ -100,9 +100,9 @@ Four units in two independent lanes joined by one file.
   any of them. It also edits the option declarations 03 changes, so it follows
   03 regardless. Its prompt arrives in its own PR once the owner chooses.
 
-01 and 02 can be dispatched in parallel. All units are `jules` by default; none
-needs conversation partway through. (Jules' own end of life is tracked in #155;
-see Risks.)
+01 and 02 can be dispatched in parallel. All units are `antigravity-remote`
+(owner, 2026-12-08, replacing `jules`, which has shut down: #155); none needs
+conversation partway through.
 
 Decisions made in this plan so the prompts need not ask:
 
@@ -199,9 +199,11 @@ the point of the plan, not an anomaly.
 - **MCP stdout.** A stray `print` in the permission check would corrupt the MCP
   protocol stream; the unit 02 tests assert stdout stays empty, which covers
   only the `load_config()` path.
-- **Dispatch target.** Jules becomes read-only on 2026-11-11 (#155). If the
-  replacement is not chosen by approval time, these units cannot be dispatched
-  as written and the `assignee` values need revisiting.
+- **Dispatch is by hand.** `/dispatch` still picks up only `assignee: jules`
+  units, so each unit is sent with `agent-repo-tools prompt-repos` once the plan
+  is merged. Whether an Antigravity remote project is connected to this
+  repository has not been checked, and `.claude/reference/local-conventions.md`
+  still describes Jules dispatch.
 
 ## Not doing
 

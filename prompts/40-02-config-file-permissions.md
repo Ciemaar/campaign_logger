@@ -19,6 +19,10 @@ the loaded values go (a later unit does that) or any option declaration.
 Document in `docs/usage.rst` and `docs/mcp-server.md`, next to the existing
 config-file instructions, that the file holds secrets and should be mode 0600.
 
+**You are a remote agent in a cloud VM, not on the owner's machine.** Use the
+branch name you are given, push it, open a draft pull request into the default
+branch and never mark it ready. Say in the report which commit you worked from.
+
 # Scope
 
 **Modify only these files:**
