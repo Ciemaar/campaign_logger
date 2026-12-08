@@ -2,6 +2,8 @@ import asyncio
 import json
 import logging
 import os
+import stat
+import sys
 
 import pytest
 
@@ -555,3 +557,88 @@ def test_edit_log_does_not_propagate_or_duplicate(mock_logger_client, auth_env, 
     assert [r for r in caplog.records if r.name == EDIT_LOG.name] == []
     assert len([h for h in EDIT_LOG.handlers if isinstance(h, logging.FileHandler)]) == 1
     assert len(logged_edits(edit_log_dir)) == 1
+
+
+def create_page_and_read_log(mock_logger_client, mocker, log_dir, text):
+    """Create a page holding ``text`` through the MCP tool and return the one record it logged."""
+    server = create_mcp_server(read_only=False)
+    mock_logger_client.create_campaign_entry.return_value = CampaignEntry(id="ce1", type="campaign-entries", raw_text=text)
+    asyncio.run(server.call_tool("create_campaign_entry", {"campaign_id": "c1", "text": text}))
+    (record,) = logged_edits(log_dir)
+    return record
+
+
+# Masking once ran over the serialised JSON, where a match could start inside an escape such as \n or \u00e9.
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        pytest.param("Contact:\ngm@example.com", f"Contact:\n{EMAIL_MASK}", id="email-after-newline"),
+        pytest.param("Contact:\tgm@example.com", f"Contact:\t{EMAIL_MASK}", id="email-after-tab"),
+        pytest.param("C:\\gm@example.com", f"C:\\{EMAIL_MASK}", id="email-after-backslash"),
+        pytest.param('"gm@example.com"', f'"{EMAIL_MASK}"', id="quoted-email"),
+        pytest.param("mail josé@example.com", f"mail {EMAIL_MASK}", id="accented-local-part"),
+        pytest.param("mail gm@exämple.com", f"mail {EMAIL_MASK}", id="accented-domain"),
+        pytest.param("🎲gm@example.com", f"🎲{EMAIL_MASK}", id="email-after-emoji"),
+        pytest.param("Seen:\n@Dr.Jones left", "Seen:\n@Dr.Jones left", id="tag-after-newline"),
+        pytest.param("Seen:\t@St.Ives", "Seen:\t@St.Ives", id="tag-after-tab"),
+        pytest.param("é @Dr.Jones", "é @Dr.Jones", id="tag-after-accent"),
+    ],
+)
+def test_masking_keeps_the_log_line_readable(mock_logger_client, auth_env, mocker, edit_log_dir, text, expected):
+    record = create_page_and_read_log(mock_logger_client, mocker, edit_log_dir, text)
+    assert record["after"]["raw_text"] == expected
+
+
+@pytest.mark.parametrize("separator", [chr(code) for code in range(32)] + ["\\", '"', "\x7f", "\u2028", "→", "🎲"], ids=ascii)
+def test_a_tag_survives_directly_after_any_character_json_escapes(mock_logger_client, auth_env, mocker, edit_log_dir, separator):
+    """No character JSON writes as an escape may join the following tag into an "email address"."""
+    # No separator here is a letter or digit: one of those directly before "@" really would be part of an address.
+    text = f"before{separator}@Dr.Jones"
+    record = create_page_and_read_log(mock_logger_client, mocker, edit_log_dir, text)
+    assert record["after"]["raw_text"] == text
+
+
+def test_email_addresses_are_masked_in_keys_and_non_json_values(mock_logger_client, auth_env, mocker, edit_log_dir):
+    class Contact:
+        def __str__(self):
+            return "owner:\nowner@example.com"
+
+    server = create_mcp_server(read_only=False)
+    dump = {"id": "c1", "players": {"key@example.com": ("a@example.com",)}, "contact": Contact()}
+    campaign = mocker.MagicMock(id="c1", **{"model_dump.return_value": dump, "model_dump_json.return_value": "{}"})
+    mock_logger_client.create_campaign.return_value = campaign
+
+    asyncio.run(server.call_tool("create_campaign", {"title": "T"}))
+
+    (record,) = logged_edits(edit_log_dir)
+    assert record["after"] == {"id": "c1", "players": {EMAIL_MASK: [EMAIL_MASK]}, "contact": f"owner:\n{EMAIL_MASK}"}
+
+
+def test_failed_log_write_does_not_print_the_record(mock_logger_client, auth_env, mocker, edit_log_dir, capsys):
+    """``logging``'s default error report prints the record's arguments, unmasked."""
+    server = create_mcp_server(read_only=False)
+    text = "SECRET plot, ask gm@example.com"
+    mock_logger_client.create_campaign_entry.return_value = CampaignEntry(id="ce1", type="campaign-entries", raw_text=text)
+    (handler,) = EDIT_LOG.handlers
+    mocker.patch.object(handler, "stream", **{"write.side_effect": OSError(28, "No space left on device")})
+
+    result = asyncio.run(server.call_tool("create_campaign_entry", {"campaign_id": "c1", "text": text}))
+
+    assert "created successfully" in str(result)
+    err = capsys.readouterr().err
+    assert "could not write the edit log" in err
+    assert "create campaign_entry ce1" in err
+    assert "No space left on device" in err
+    assert "SECRET" not in err
+    assert "gm@example.com" not in err
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no POSIX file modes")
+def test_edit_log_is_readable_only_by_its_owner(mock_logger_client, auth_env, mocker, edit_log_dir):
+    previous = os.umask(0o002)
+    try:
+        edit_log_dir.mkdir(mode=0o755)  # a directory that already exists keeps its mode, so the file must protect itself
+        create_page_and_read_log(mock_logger_client, mocker, edit_log_dir, "x")
+    finally:
+        os.umask(previous)
+    assert stat.S_IMODE((edit_log_dir / "mcp_edits.log").stat().st_mode) == 0o600

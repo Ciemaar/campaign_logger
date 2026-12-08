@@ -262,7 +262,11 @@ are logged for auditing. A read-only server (the default) writes no log.
 
 ### Location
 
-`~/.campaign_logger/mcp_edits.log`. The directory is created with mode `0700`.
+`~/.campaign_logger/mcp_edits.log`. The directory is created with mode `0700`
+and each log file with mode `0600`.
+
+If a record cannot be written (a full disk, say), the edit still happens. The
+server reports on stderr which edit was not recorded, without its content.
 
 ### Format
 

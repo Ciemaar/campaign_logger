@@ -7,6 +7,7 @@ import logging
 import logging.handlers
 import os
 import re
+import sys
 import typing
 from collections.abc import Mapping
 from pathlib import Path
@@ -33,6 +34,17 @@ EMAIL_MASK = "***@***.***"
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
 
+def mask_emails(value: typing.Any) -> typing.Any:
+    """Return JSON data with every email address in its strings, keys included, replaced by :data:`EMAIL_MASK`."""
+    if isinstance(value, str):
+        return _EMAIL.sub(EMAIL_MASK, value)
+    if isinstance(value, list):
+        return [mask_emails(item) for item in value]
+    if isinstance(value, dict):
+        return {mask_emails(key): mask_emails(item) for key, item in value.items()}
+    return value
+
+
 class JsonEditFormatter(logging.Formatter):
     """Write an edit record as one JSON line, with email addresses masked.
 
@@ -45,7 +57,35 @@ class JsonEditFormatter(logging.Formatter):
         """Serialise ``record`` as JSON and mask every email address in it."""
         fields = record.args if isinstance(record.args, Mapping) else {"message": record.getMessage()}
         payload = {"timestamp": datetime.datetime.fromtimestamp(record.created, datetime.UTC).isoformat(), **fields}
-        return _EMAIL.sub(EMAIL_MASK, json.dumps(payload, sort_keys=True, default=str))
+        # Mask the values, never the serialised text: there a match can start inside an escape such as ``\\n``
+        # and leave a line that is not JSON. The round trip first turns every other type into JSON's own.
+        data = json.loads(json.dumps(payload, default=str))
+        return json.dumps(mask_emails(data), sort_keys=True)
+
+
+class EditLogHandler(logging.handlers.TimedRotatingFileHandler):
+    """A rotating file handler for campaign content: owner-only files, and failures reported without the record."""
+
+    def _open(self):
+        """Open the log file, creating it with mode ``0600``."""
+        return open(
+            self.baseFilename,
+            self.mode,
+            encoding=self.encoding,
+            errors=self.errors,
+            opener=lambda path, flags: os.open(path, flags, 0o600),
+        )
+
+    def handleError(self, record: logging.LogRecord) -> None:
+        """Report a failed write on stderr without the record's content.
+
+        ``logging``'s own report prints the record's arguments, which here are
+        the unmasked page text before and after the edit.
+        """
+        error = sys.exc_info()[1]
+        reason = (error.strerror if isinstance(error, OSError) else None) or type(error).__name__
+        edit = EDIT_MESSAGE % record.args if isinstance(record.args, Mapping) else "a record"
+        print(f"campaign-logger: could not write the edit log ({reason}); not recorded: {edit}", file=sys.stderr)
 
 
 def edit_log_dir() -> Path:
@@ -65,7 +105,7 @@ def setup_edit_logger() -> logging.Logger:
     for old in list(EDIT_LOG.handlers):
         EDIT_LOG.removeHandler(old)
         old.close()
-    handler = logging.handlers.TimedRotatingFileHandler(
+    handler = EditLogHandler(
         log_dir / "mcp_edits.log", when="D", interval=1, backupCount=30, encoding="utf-8", utc=True
     )
     handler.setFormatter(JsonEditFormatter())
