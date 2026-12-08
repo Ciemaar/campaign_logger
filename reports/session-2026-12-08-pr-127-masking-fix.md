@@ -15,8 +15,8 @@ asked for the fix and for tests that would have caught the defects.
 
 ## Changed
 
-- Email addresses are masked in each string value and key before serialising, not
-  in the finished JSON text.
+- Email addresses are masked in each string value and key before serialising,
+  not in the finished JSON text.
 - A failed log write names the edit on stderr without its content.
 - Log files are created with mode `0600`.
 
