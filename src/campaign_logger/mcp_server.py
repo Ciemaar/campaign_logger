@@ -105,9 +105,7 @@ def setup_edit_logger() -> logging.Logger:
     for old in list(EDIT_LOG.handlers):
         EDIT_LOG.removeHandler(old)
         old.close()
-    handler = EditLogHandler(
-        log_dir / "mcp_edits.log", when="D", interval=1, backupCount=30, encoding="utf-8", utc=True
-    )
+    handler = EditLogHandler(log_dir / "mcp_edits.log", when="D", interval=1, backupCount=30, encoding="utf-8", utc=True)
     handler.setFormatter(JsonEditFormatter())
     EDIT_LOG.addHandler(handler)
     EDIT_LOG.setLevel(logging.INFO)
