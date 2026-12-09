@@ -1,11 +1,16 @@
 import asyncio
 import json
+import logging
 import os
+import stat
+import sys
 
 import pytest
 
 from campaign_logger.api import GeneratorClient
 from campaign_logger.api import LoggerClient
+from campaign_logger.mcp_server import EDIT_LOG
+from campaign_logger.mcp_server import EMAIL_MASK
 from campaign_logger.mcp_server import create_mcp_server
 from campaign_logger.models import CampaignEntry
 from campaign_logger.models import LogEntry
@@ -39,6 +44,24 @@ def auth_env(mocker):
     mocker.patch("campaign_logger.mcp_server.load_config")
 
 
+@pytest.fixture(autouse=True)
+def edit_log_dir(tmp_path, mocker):
+    """Send the edit log to a temporary directory, never the real home, and close it afterwards."""
+    log_dir = tmp_path / "edit-log"
+    mocker.patch("campaign_logger.mcp_server.edit_log_dir", return_value=log_dir)
+    yield log_dir
+    for handler in list(EDIT_LOG.handlers):
+        EDIT_LOG.removeHandler(handler)
+        handler.close()
+
+
+def logged_edits(log_dir):
+    """Return every record in the edit log as parsed JSON, flushing the handler first."""
+    for handler in EDIT_LOG.handlers:
+        handler.flush()
+    return [json.loads(line) for line in (log_dir / "mcp_edits.log").read_text(encoding="utf-8").splitlines()]
+
+
 def test_list_campaigns(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=True)
 
@@ -58,6 +81,8 @@ def test_get_campaign(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=True)
 
     mock_campaign = mocker.MagicMock()
+    mock_campaign.id = "c1"
+    mock_campaign.model_dump.return_value = {"id": "c1"}
     mock_campaign.model_dump_json.return_value = '{"id": "c1"}'
     mock_logger_client.get_campaign.return_value = mock_campaign
 
@@ -82,6 +107,8 @@ def test_get_log(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=True)
 
     mock_log = mocker.MagicMock()
+    mock_log.id = "l1"
+    mock_log.model_dump.return_value = {"id": "l1"}
     mock_log.model_dump_json.return_value = '{"id": "l1"}'
     mock_logger_client.get_log.return_value = mock_log
 
@@ -103,6 +130,8 @@ def test_get_log_entry(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=True)
 
     mock_entry = mocker.MagicMock()
+    mock_entry.id = "e1"
+    mock_entry.model_dump.return_value = {"id": "e1"}
     mock_entry.model_dump_json.return_value = '{"id": "e1"}'
     mock_logger_client.get_log_entry.return_value = mock_entry
 
@@ -125,6 +154,8 @@ def test_get_campaign_entry(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=True)
 
     mock_entry = mocker.MagicMock()
+    mock_entry.id = "ce1"
+    mock_entry.model_dump.return_value = {"id": "ce1"}
     mock_entry.model_dump_json.return_value = '{"id": "ce1"}'
     mock_logger_client.get_campaign_entry.return_value = mock_entry
 
@@ -213,6 +244,8 @@ def test_create_campaign(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
 
     mock_campaign = mocker.MagicMock()
+    mock_campaign.id = "c1"
+    mock_campaign.model_dump.return_value = {"id": "c1"}
     mock_campaign.model_dump_json.return_value = '{"id": "c1"}'
     mock_logger_client.create_campaign.return_value = mock_campaign
 
@@ -224,8 +257,11 @@ def test_update_campaign(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
 
     mock_campaign = mocker.MagicMock()
+    mock_campaign.id = "c1"
+    mock_campaign.model_dump.return_value = {"id": "c1"}
     mock_campaign.model_dump_json.return_value = '{"id": "c1"}'
     mock_logger_client.update_campaign.return_value = mock_campaign
+    mock_logger_client.get_campaign.return_value = mock_campaign
 
     result = asyncio.run(server.call_tool("update_campaign", {"campaign_id": "c1"}))
     assert "c1" in str(result)
@@ -233,6 +269,11 @@ def test_update_campaign(mock_logger_client, auth_env, mocker):
 
 def test_delete_campaign(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
+
+    mock_campaign = mocker.MagicMock()
+    mock_campaign.id = "c1"
+    mock_campaign.model_dump.return_value = {"id": "c1"}
+    mock_logger_client.get_campaign.return_value = mock_campaign
 
     result = asyncio.run(server.call_tool("delete_campaign", {"campaign_id": "c1"}))
     assert "deleted" in str(result).lower()
@@ -242,6 +283,8 @@ def test_create_log(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
 
     mock_log = mocker.MagicMock()
+    mock_log.id = "l1"
+    mock_log.model_dump.return_value = {"id": "l1"}
     mock_log.model_dump_json.return_value = '{"id": "l1"}'
     mock_logger_client.create_log.return_value = mock_log
 
@@ -253,8 +296,11 @@ def test_update_log(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
 
     mock_log = mocker.MagicMock()
+    mock_log.id = "l1"
+    mock_log.model_dump.return_value = {"id": "l1"}
     mock_log.model_dump_json.return_value = '{"id": "l1"}'
     mock_logger_client.update_log.return_value = mock_log
+    mock_logger_client.get_log.return_value = mock_log
 
     result = asyncio.run(server.call_tool("update_log", {"log_id": "l1"}))
     assert "l1" in str(result)
@@ -262,6 +308,11 @@ def test_update_log(mock_logger_client, auth_env, mocker):
 
 def test_delete_log(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
+
+    mock_log = mocker.MagicMock()
+    mock_log.id = "l1"
+    mock_log.model_dump.return_value = {"id": "l1"}
+    mock_logger_client.get_log.return_value = mock_log
 
     result = asyncio.run(server.call_tool("delete_log", {"log_id": "l1"}))
     assert "deleted" in str(result).lower()
@@ -271,6 +322,8 @@ def test_create_log_entry(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
 
     mock_entry = mocker.MagicMock()
+    mock_entry.id = "e1"
+    mock_entry.model_dump.return_value = {"id": "e1"}
     mock_entry.model_dump_json.return_value = '{"id": "e1"}'
     mock_logger_client.create_log_entry.return_value = mock_entry
 
@@ -282,8 +335,11 @@ def test_update_log_entry(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
 
     mock_entry = mocker.MagicMock()
+    mock_entry.id = "e1"
+    mock_entry.model_dump.return_value = {"id": "e1"}
     mock_entry.model_dump_json.return_value = '{"id": "e1"}'
     mock_logger_client.update_log_entry.return_value = mock_entry
+    mock_logger_client.get_log_entry.return_value = mock_entry
 
     result = asyncio.run(server.call_tool("update_log_entry", {"entry_id": "e1", "text": "T2"}))
     assert "e1" in str(result)
@@ -291,6 +347,11 @@ def test_update_log_entry(mock_logger_client, auth_env, mocker):
 
 def test_delete_log_entry(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
+
+    mock_entry = mocker.MagicMock()
+    mock_entry.id = "e1"
+    mock_entry.model_dump.return_value = {"id": "e1"}
+    mock_logger_client.get_log_entry.return_value = mock_entry
 
     result = asyncio.run(server.call_tool("delete_log_entry", {"entry_id": "e1"}))
     assert "deleted" in str(result).lower()
@@ -300,6 +361,8 @@ def test_create_campaign_entry(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
 
     mock_entry = mocker.MagicMock()
+    mock_entry.id = "ce1"
+    mock_entry.model_dump.return_value = {"id": "ce1"}
     mock_entry.model_dump_json.return_value = '{"id": "ce1"}'
     mock_logger_client.create_campaign_entry.return_value = mock_entry
 
@@ -311,8 +374,11 @@ def test_update_campaign_entry(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
 
     mock_entry = mocker.MagicMock()
+    mock_entry.id = "ce1"
+    mock_entry.model_dump.return_value = {"id": "ce1"}
     mock_entry.model_dump_json.return_value = '{"id": "ce1"}'
     mock_logger_client.update_campaign_entry.return_value = mock_entry
+    mock_logger_client.get_campaign_entry.return_value = mock_entry
 
     result = asyncio.run(server.call_tool("update_campaign_entry", {"entry_id": "ce1", "text": "T2"}))
     assert "ce1" in str(result)
@@ -320,6 +386,11 @@ def test_update_campaign_entry(mock_logger_client, auth_env, mocker):
 
 def test_delete_campaign_entry(mock_logger_client, auth_env, mocker):
     server = create_mcp_server(read_only=False)
+
+    mock_entry = mocker.MagicMock()
+    mock_entry.id = "ce1"
+    mock_entry.model_dump.return_value = {"id": "ce1"}
+    mock_logger_client.get_campaign_entry.return_value = mock_entry
 
     result = asyncio.run(server.call_tool("delete_campaign_entry", {"entry_id": "ce1"}))
     assert "deleted" in str(result).lower()
@@ -396,3 +467,178 @@ def test_get_tag_types_campaign_is_optional(no_auth_env):
     """Omitting the campaign is valid and reports no campaign requested."""
     payload = call_tag_types(create_mcp_server(read_only=True))
     assert payload["campaign-requested"] is None
+
+
+def test_update_campaign_fails_when_prefetch_fails(mock_logger_client, auth_env, mocker):
+    server = create_mcp_server(read_only=False)
+
+    mock_logger_client.get_campaign.side_effect = Exception("Not found")
+
+    with pytest.raises(Exception, match="Error executing tool update_campaign"):
+        asyncio.run(server.call_tool("update_campaign", {"campaign_id": "c1"}))
+
+
+# Edit log
+def test_read_only_server_writes_no_edit_log(mock_logger_client, auth_env, edit_log_dir):
+    create_mcp_server(read_only=True)
+    assert not edit_log_dir.exists()
+    assert not [h for h in EDIT_LOG.handlers if isinstance(h, logging.FileHandler)]
+
+
+def test_create_is_logged_with_after_only(mock_logger_client, auth_env, mocker, edit_log_dir):
+    server = create_mcp_server(read_only=False)
+    campaign = mocker.MagicMock(id="c1", **{"model_dump.return_value": {"id": "c1", "title": "T"}, "model_dump_json.return_value": "{}"})
+    mock_logger_client.create_campaign.return_value = campaign
+
+    asyncio.run(server.call_tool("create_campaign", {"title": "T"}))
+
+    (record,) = logged_edits(edit_log_dir)
+    assert record["action"] == "create"
+    assert record["resource_type"] == "campaign"
+    assert record["resource_id"] == "c1"
+    assert record["before"] is None
+    assert record["after"] == {"id": "c1", "title": "T"}
+    assert record["timestamp"].endswith("+00:00")
+
+
+def test_update_is_logged_with_before_and_after(mock_logger_client, auth_env, mocker, edit_log_dir):
+    server = create_mcp_server(read_only=False)
+    old = mocker.MagicMock(id="e1", **{"model_dump.return_value": {"id": "e1", "text": "old"}})
+    new = mocker.MagicMock(id="e1", **{"model_dump.return_value": {"id": "e1", "text": "new"}, "model_dump_json.return_value": "{}"})
+    mock_logger_client.get_log_entry.return_value = old
+    mock_logger_client.update_log_entry.return_value = new
+
+    asyncio.run(server.call_tool("update_log_entry", {"entry_id": "e1", "text": "new"}))
+
+    (record,) = logged_edits(edit_log_dir)
+    assert (record["action"], record["resource_type"], record["resource_id"]) == ("update", "log_entry", "e1")
+    assert record["before"] == {"id": "e1", "text": "old"}
+    assert record["after"] == {"id": "e1", "text": "new"}
+
+
+def test_delete_is_logged_with_before_only(mock_logger_client, auth_env, mocker, edit_log_dir):
+    server = create_mcp_server(read_only=False)
+    page = mocker.MagicMock(id="ce1", **{"model_dump.return_value": {"id": "ce1", "text": "gone"}})
+    mock_logger_client.get_campaign_entry.return_value = page
+
+    asyncio.run(server.call_tool("delete_campaign_entry", {"entry_id": "ce1"}))
+
+    (record,) = logged_edits(edit_log_dir)
+    assert (record["action"], record["resource_type"], record["resource_id"]) == ("delete", "campaign_entry", "ce1")
+    assert record["before"] == {"id": "ce1", "text": "gone"}
+    assert record["after"] is None
+
+
+def test_email_addresses_are_masked_in_the_edit_log(mock_logger_client, auth_env, mocker, edit_log_dir):
+    server = create_mcp_server(read_only=False)
+    dump = {"id": "c1", "joined_players": [{"email_address": "player.one+cl@example.co.uk"}], "description": "ask gm@example.com"}
+    campaign = mocker.MagicMock(id="c1", **{"model_dump.return_value": dump, "model_dump_json.return_value": "{}"})
+    mock_logger_client.create_campaign.return_value = campaign
+
+    asyncio.run(server.call_tool("create_campaign", {"title": "T"}))
+
+    text = (edit_log_dir / "mcp_edits.log").read_text(encoding="utf-8")
+    assert "example" not in text
+    (record,) = logged_edits(edit_log_dir)
+    assert record["after"]["joined_players"] == [{"email_address": EMAIL_MASK}]
+    assert record["after"]["description"] == f"ask {EMAIL_MASK}"
+
+
+def test_edit_log_does_not_propagate_or_duplicate(mock_logger_client, auth_env, mocker, edit_log_dir, caplog):
+    create_mcp_server(read_only=False)
+    server = create_mcp_server(read_only=False)
+    campaign = mocker.MagicMock(id="c1", **{"model_dump.return_value": {"id": "c1"}, "model_dump_json.return_value": "{}"})
+    mock_logger_client.create_campaign.return_value = campaign
+
+    with caplog.at_level("INFO"):
+        asyncio.run(server.call_tool("create_campaign", {"title": "T"}))
+
+    assert EDIT_LOG.propagate is False
+    assert [r for r in caplog.records if r.name == EDIT_LOG.name] == []
+    assert len([h for h in EDIT_LOG.handlers if isinstance(h, logging.FileHandler)]) == 1
+    assert len(logged_edits(edit_log_dir)) == 1
+
+
+def create_page_and_read_log(mock_logger_client, mocker, log_dir, text):
+    """Create a page holding ``text`` through the MCP tool and return the one record it logged."""
+    server = create_mcp_server(read_only=False)
+    mock_logger_client.create_campaign_entry.return_value = CampaignEntry(id="ce1", type="campaign-entries", raw_text=text)
+    asyncio.run(server.call_tool("create_campaign_entry", {"campaign_id": "c1", "text": text}))
+    (record,) = logged_edits(log_dir)
+    return record
+
+
+# Masking once ran over the serialised JSON, where a match could start inside an escape such as \n or \u00e9.
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        pytest.param("Contact:\ngm@example.com", f"Contact:\n{EMAIL_MASK}", id="email-after-newline"),
+        pytest.param("Contact:\tgm@example.com", f"Contact:\t{EMAIL_MASK}", id="email-after-tab"),
+        pytest.param("C:\\gm@example.com", f"C:\\{EMAIL_MASK}", id="email-after-backslash"),
+        pytest.param('"gm@example.com"', f'"{EMAIL_MASK}"', id="quoted-email"),
+        pytest.param("mail josé@example.com", f"mail {EMAIL_MASK}", id="accented-local-part"),
+        pytest.param("mail gm@exämple.com", f"mail {EMAIL_MASK}", id="accented-domain"),
+        pytest.param("🎲gm@example.com", f"🎲{EMAIL_MASK}", id="email-after-emoji"),
+        pytest.param("Seen:\n@Dr.Jones left", "Seen:\n@Dr.Jones left", id="tag-after-newline"),
+        pytest.param("Seen:\t@St.Ives", "Seen:\t@St.Ives", id="tag-after-tab"),
+        pytest.param("é @Dr.Jones", "é @Dr.Jones", id="tag-after-accent"),
+    ],
+)
+def test_masking_keeps_the_log_line_readable(mock_logger_client, auth_env, mocker, edit_log_dir, text, expected):
+    record = create_page_and_read_log(mock_logger_client, mocker, edit_log_dir, text)
+    assert record["after"]["raw_text"] == expected
+
+
+@pytest.mark.parametrize("separator", [chr(code) for code in range(32)] + ["\\", '"', "\x7f", "\u2028", "→", "🎲"], ids=ascii)
+def test_a_tag_survives_directly_after_any_character_json_escapes(mock_logger_client, auth_env, mocker, edit_log_dir, separator):
+    """No character JSON writes as an escape may join the following tag into an "email address"."""
+    # No separator here is a letter or digit: one of those directly before "@" really would be part of an address.
+    text = f"before{separator}@Dr.Jones"
+    record = create_page_and_read_log(mock_logger_client, mocker, edit_log_dir, text)
+    assert record["after"]["raw_text"] == text
+
+
+def test_email_addresses_are_masked_in_keys_and_non_json_values(mock_logger_client, auth_env, mocker, edit_log_dir):
+    class Contact:
+        def __str__(self):
+            return "owner:\nowner@example.com"
+
+    server = create_mcp_server(read_only=False)
+    dump = {"id": "c1", "players": {"key@example.com": ("a@example.com",)}, "contact": Contact()}
+    campaign = mocker.MagicMock(id="c1", **{"model_dump.return_value": dump, "model_dump_json.return_value": "{}"})
+    mock_logger_client.create_campaign.return_value = campaign
+
+    asyncio.run(server.call_tool("create_campaign", {"title": "T"}))
+
+    (record,) = logged_edits(edit_log_dir)
+    assert record["after"] == {"id": "c1", "players": {EMAIL_MASK: [EMAIL_MASK]}, "contact": f"owner:\n{EMAIL_MASK}"}
+
+
+def test_failed_log_write_does_not_print_the_record(mock_logger_client, auth_env, mocker, edit_log_dir, capsys):
+    """``logging``'s default error report prints the record's arguments, unmasked."""
+    server = create_mcp_server(read_only=False)
+    text = "SECRET plot, ask gm@example.com"
+    mock_logger_client.create_campaign_entry.return_value = CampaignEntry(id="ce1", type="campaign-entries", raw_text=text)
+    (handler,) = EDIT_LOG.handlers
+    mocker.patch.object(handler, "stream", **{"write.side_effect": OSError(28, "No space left on device")})
+
+    result = asyncio.run(server.call_tool("create_campaign_entry", {"campaign_id": "c1", "text": text}))
+
+    assert "created successfully" in str(result)
+    err = capsys.readouterr().err
+    assert "could not write the edit log" in err
+    assert "create campaign_entry ce1" in err
+    assert "No space left on device" in err
+    assert "SECRET" not in err
+    assert "gm@example.com" not in err
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no POSIX file modes")
+def test_edit_log_is_readable_only_by_its_owner(mock_logger_client, auth_env, mocker, edit_log_dir):
+    previous = os.umask(0o002)
+    try:
+        edit_log_dir.mkdir(mode=0o755)  # a directory that already exists keeps its mode, so the file must protect itself
+        create_page_and_read_log(mock_logger_client, mocker, edit_log_dir, "x")
+    finally:
+        os.umask(previous)
+    assert stat.S_IMODE((edit_log_dir / "mcp_edits.log").stat().st_mode) == 0o600

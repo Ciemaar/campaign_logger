@@ -769,6 +769,11 @@ import sys
 from unittest import mock
 
 class Created:
+    id = "stub-campaign"
+
+    def model_dump(self):
+        return {"id": self.id, "title": "from the stub"}
+
     def model_dump_json(self, indent=None):
         return '{"id": "stub-campaign", "title": "from the stub"}'
 
