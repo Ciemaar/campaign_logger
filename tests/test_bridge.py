@@ -393,7 +393,7 @@ class StandInSocket:
         self.argv = argv
         self.env = env
         self.processes: list[subprocess.Popen] = []
-        self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.listener = socket.socket(getattr(socket, "AF_UNIX"), socket.SOCK_STREAM)
         self.listener.bind(str(path))
         os.chmod(path, 0o600)
         self.listener.listen()
@@ -424,7 +424,7 @@ class LineClient:
 
     def __init__(self, path: Path):
         """Connect to the socket at ``path``."""
-        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock = socket.socket(getattr(socket, "AF_UNIX"), socket.SOCK_STREAM)
         self.sock.settimeout(60)
         self.sock.connect(str(path))
         self.reader = self.sock.makefile("r", encoding="utf-8")
