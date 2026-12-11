@@ -9,8 +9,7 @@ This file contains instructions for AI agents working on this repository.
    without fallbacks.
 1. **Linting:** The project uses `ruff` for both linting and formatting. Run
    `ruff check .` and `ruff format .`.
-1. **Type Checking:** The project uses `pyright`. Run `pyright .` to verify
-   types.
+1. **Type Checking:** The project uses `ty`. Run `ty check` to verify types.
 1. **Testing:** Use `tox` to run tests across environments. `tox -e py314-cover`
    is preferred for fast feedback.
 1. **Build System:** Uses `setuptools`. All package configuration is in

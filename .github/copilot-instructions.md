@@ -1,12 +1,12 @@
 # GitHub Copilot Instructions
 
-This repository uses **Ruff** for linting/formatting and **Pyright** for type
+This repository uses **Ruff** for linting/formatting and **ty** for type
 checking. All Python code must be compatible with Python 3.14 and newer.
 
 ## Key Directives
 
 - **Linting & Formatting:** Always adhere to `ruff` rules. Line length is 140.
-- **Type Checking:** Use strict type hints compatible with `pyright`.
+- **Type Checking:** Use strict type hints compatible with `ty`.
 - **Testing:** Use `pytest` with `tox`. Do not use `unittest` unless necessary.
 - **Imports:** Sort imports using `ruff` (isort rules).
 - **CLI:** Use `click` for command-line interfaces.

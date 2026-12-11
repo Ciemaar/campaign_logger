@@ -77,7 +77,7 @@ def test_get_generator_by_name(client):
 def test_create_generator(client):
     with requests_mock.Mocker() as m:
         m.post(f"{BASE_URL}/api2/generators", json={"id": "new_gen", "name": "New Generator"})
-        model = GeneratorModel(id="new_gen", name="New Generator")  # pyright: ignore
+        model = GeneratorModel(id="new_gen", name="New Generator")
         created = client.create_generator(model)
         assert created.id == "new_gen"  # nosec
         assert created.name == "New Generator"  # nosec
@@ -94,7 +94,7 @@ def test_update_generator(client):
             f"{BASE_URL}/api2/generators/gen1",
             json={"id": "gen1", "name": "Updated Generator"},
         )
-        model = GeneratorModel(id="gen1", name="Updated Generator")  # pyright: ignore
+        model = GeneratorModel(id="gen1", name="Updated Generator")
         updated = client.update_generator("gen1", model)
         assert updated.name == "Updated Generator"  # nosec
 
@@ -116,7 +116,7 @@ def test_delete_generator(client):
 def test_generator_model_methods(client):
     with requests_mock.Mocker() as m:
         m.post(f"{BASE_URL}/api2/generators/validate", status_code=200)
-        model = GeneratorModel(id="gen1", name="Test")  # pyright: ignore
+        model = GeneratorModel(id="gen1", name="Test")
         model._client = client
         model.validate_generator()
         assert m.called
@@ -133,7 +133,7 @@ def test_generator_model_methods(client):
         model.delete()
         assert m.called
 
-        model_no_id = GeneratorModel(name="No ID")  # pyright: ignore
+        model_no_id = GeneratorModel(name="No ID")
         model_no_id._client = client
         with pytest.raises(ValueError):
             model_no_id.save()
@@ -144,7 +144,7 @@ def test_generator_model_methods(client):
 def test_validate_generator(client):
     with requests_mock.Mocker() as m:
         m.post(f"{BASE_URL}/api2/generators/validate", status_code=200)
-        model = GeneratorModel(id="gen1", name="Test")  # pyright: ignore
+        model = GeneratorModel(id="gen1", name="Test")
         client.validate_generator(model)
         assert m.called  # nosec
 
@@ -152,7 +152,7 @@ def test_validate_generator(client):
 def test_generate_random(client):
     with requests_mock.Mocker() as m:
         m.post(f"{BASE_URL}/api2/generators/generate", json={"result": "random result"})
-        model = GeneratorModel(id="gen1", name="Test")  # pyright: ignore
+        model = GeneratorModel(id="gen1", name="Test")
         result = client.generate(model)
         assert result == {"result": "random result"}  # nosec
 
