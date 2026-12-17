@@ -11,7 +11,7 @@ This file states the values this repository's workflow currently repeats across 
 
 What this repository runs to verify a unit.
 
-- check: `tox -e check` — builds sdist/wheel, `twine check`, `check-manifest`, `ruff check .`, `ruff format --check .`, `pyright .`, `mdformat --check --wrap 80` and `rstfmt --check` on the listed docs (source: `tox.ini` `[testenv:check]`; CI matrix entry `check`)
+- check: `tox -e check` — builds sdist/wheel, `twine check`, `check-manifest`, `ruff check .`, `ruff format --check .`, `ty check`, `mdformat --check --wrap 80` and `rstfmt --check` on the listed docs (source: `tox.ini` `[testenv:check]`; CI matrix entry `check`)
 - test: `tox -e py314-cover` — `pytest -vv --cov=campaign_logger --cov-fail-under=95` (source: `tox.ini`; CI runs it on ubuntu/windows/macos, plus `py315-cover` and `py314-nocov`/`py315-nocov`)
 - docs: `tox -e docs` — Sphinx doctest and html build (source: `tox.ini`; CI matrix entry `docs`)
 - bootstrap drift: `tox -e bootstrap`, then `git diff --exit-code` — generated `tox.ini` and `.github/workflows/github-actions.yml` must match `ci/templates/` (source: CI job `bootstrap drift`; `AGENTS.md` Workflow)

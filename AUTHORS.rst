@@ -14,3 +14,4 @@ of this project:
 
 -  Jules
 -  Claude Code (Anthropic)
+-  Antigravity (Google DeepMind)

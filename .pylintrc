@@ -81,7 +81,7 @@ disable =
     #
     # E0401 import-error -- Codacy analyses the source without installing this
     # project's dependencies, so every third-party import is unresolvable
-    # there. Real import mistakes are caught by pyright and by the test matrix.
+    # there. Real import mistakes are caught by ty and by the test matrix.
     E0401,
     # R0801 duplicate-code -- the CLI and the MCP server deliberately render
     # the same entry summary in two places, because they are two separate
