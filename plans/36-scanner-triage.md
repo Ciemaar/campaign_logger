@@ -4,10 +4,10 @@ issues: [36, 37, 38]
 title: Close out the static-analysis triage debt (B701, Codacy PR #21, alert snapshot)
 status: draft
 created: 2026-11-05
-updated: 2026-11-29
+updated: 2026-12-21
 units:
   - name: bootstrap-selective-autoescape
-    assignee: jules
+    assignee: claude
     prompt: /prompts/36-01-bootstrap-selective-autoescape.md
     report:
     pr:
@@ -149,8 +149,6 @@ expected.
 - **Alert #553** stays open until someone dismisses it or the snapshot decision
   in unit 03 covers it.
 - **`D213` conflict** needs a dashboard change that no commit can make.
-- **Dispatch target.** Jules becomes read-only on 2026-11-11 (#155); unit 01's
-  `assignee` needs revisiting if no replacement is chosen by approval.
 
 ## Not doing
 
