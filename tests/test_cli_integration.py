@@ -20,12 +20,12 @@ def mock_client(mocker):
 
     # Configure default returns
     mock_instance.list_generators.return_value = [
-        GeneratorModel(id="1", name="Gen 1"),  # pyright: ignore
-        GeneratorModel(id="2", name="Gen 2"),  # pyright: ignore
+        GeneratorModel(id="1", name="Gen 1"),
+        GeneratorModel(id="2", name="Gen 2"),
     ]
-    mock_instance.get_generator.return_value = GeneratorModel(id="1", name="Gen 1")  # pyright: ignore
-    mock_instance.create_generator.return_value = GeneratorModel(id="3", name="New Gen")  # pyright: ignore
-    mock_instance.update_generator.return_value = GeneratorModel(id="1", name="Updated Gen")  # pyright: ignore
+    mock_instance.get_generator.return_value = GeneratorModel(id="1", name="Gen 1")
+    mock_instance.create_generator.return_value = GeneratorModel(id="3", name="New Gen")
+    mock_instance.update_generator.return_value = GeneratorModel(id="1", name="Updated Gen")
     mock_instance.generate_random.return_value = {"result": "random"}
     mock_instance.execute_operation.return_value = {"result": "op result"}
 

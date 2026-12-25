@@ -102,7 +102,7 @@ To set up `campaign_logger` for local development:
 
       ruff format .
       ruff check .
-      pyright .
+      ty check
 
 #. When you're done making changes, run all the checks and docs builder
    with `tox <https://tox.wiki/en/latest/installation.html>`_ in one
