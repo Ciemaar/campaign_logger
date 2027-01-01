@@ -237,6 +237,7 @@ gemini mcp add campaign-logger campaign-logger mcp --scope user
 *(If using `npx`, run `npx @google/gemini-cli mcp add campaign-logger campaign-logger mcp --scope user`)*
 
 **If `campaign-logger` is not installed globally on your system path**, you can use `uvx` to run it automatically instead:
+
 ```bash
 gemini mcp add campaign-logger uvx --scope user -- --from git+https://github.com/Ciemaar/campaign_logger campaign-logger mcp
 ```

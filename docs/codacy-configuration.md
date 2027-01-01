@@ -1,7 +1,7 @@
 # Configuring Codacy for a Python repository
 
-Written while aligning Codacy with this repository's own conventions (issue
-#69). It is deliberately repo-agnostic: the intent is that another project can
+Written while aligning Codacy with this repository's own conventions (see
+issue #69). It is deliberately repo-agnostic: the intent is that another project can
 follow it without re-deriving any of it. Claims here were checked against
 Codacy's documentation; where something is an observation from this repository
 rather than documented behaviour, it says so.

@@ -20,4 +20,4 @@ checking. All Python code must be compatible with Python 3.14 and newer.
 - `pyproject.toml`: Tool configuration.
 
 For more details on configuring custom instructions, see:
-https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions?tool=jetbrains
+<https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions?tool=jetbrains>
