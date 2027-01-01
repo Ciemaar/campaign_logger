@@ -51,10 +51,7 @@ def test_load_config_success(tmp_path, monkeypatch):
     with open(config_file, "w") as f:
         f.write("invalid json")
     with patch.object(Path, "home", return_value=tmp_path):
-        try:
-            load_config()
-        except Exception:
-            pass
+        load_config()
 
 
 def test_missing_auth_tokens(runner, monkeypatch):
@@ -165,10 +162,7 @@ def test_json_errors_ignored(tmp_path, monkeypatch):
     with open(config_file, "w") as f:
         f.write("invalid json")
     with patch.object(Path, "home", return_value=tmp_path):
-        try:
-            load_config()
-        except Exception:
-            pass
+        load_config()
 
 
 def test_list_entries_with_default_log_id(runner, monkeypatch, mocker):

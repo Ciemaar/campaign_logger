@@ -133,7 +133,7 @@ Confirmed 2026-09-16 by a live read against the staging sandbox
 keys on every endpoint checked — campaigns, logs, log-entries and
 campaign-entries:
 
-```
+```text
 created-on  updated-on  user-id  image-url  invited-players  revision
 is-pinned   is-shared   raw-text  raw-prefix  raw-suffix  raw-public
 raw-summary tag-value   tag-symbol  labels  ordering

@@ -22,7 +22,7 @@ The swagger describes each endpoint as taking and returning a flat object with
 What the server actually returns is a **JSON:API document** — a `data` envelope
 with `attributes` and `relationships` — using **kebab-case** member names:
 
-```
+```text
 GET /campaigns/{id}
 → 200, Content-Type: application/vnd.api+json
   {"data": {"id": "...", "type": "campaigns",
